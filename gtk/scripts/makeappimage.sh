@@ -11,7 +11,9 @@ if [ ! -f linuxdeploy-x86_64.AppImage ]; then
 fi
 
 DESTDIR=AppDir ninja install
-./linuxdeploy-x86_64.AppImage --appimage-extract-and-run --appdir=AppDir
+./linuxdeploy-x86_64.AppImage --appimage-extract-and-run --appdir=AppDir \
+	--library=/usr/lib/libfreetype.so.6 \
+	--library=/usr/lib/libfontconfig.so.1
 
 pushd AppDir
 rm snes9x.png
