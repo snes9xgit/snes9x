@@ -30,7 +30,6 @@ class EmuCanvasVulkan : public EmuCanvas
 
     bool initImGui();
     void recreateUIAssets() override;
-    vk::UniqueDescriptorPool imgui_descriptor_pool;
 
     std::unique_ptr<Vulkan::Context> context;
     std::unique_ptr<Vulkan::SimpleOutput> simple_output;

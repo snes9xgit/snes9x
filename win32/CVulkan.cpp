@@ -20,24 +20,13 @@ bool CVulkan::InitImGui()
         return VULKAN_HPP_DEFAULT_DISPATCHER.vkGetInstanceProcAddr(*((VkInstance*)instance), function);
         }, &context->instance.get());
 
-    vk::DescriptorPoolSize pool_sizes[] =
-    {
-        { vk::DescriptorType::eCombinedImageSampler, 1000 },
-        { vk::DescriptorType::eUniformBuffer, 1000 }
-    };
-    auto descriptor_pool_create_info = vk::DescriptorPoolCreateInfo{}
-        .setPoolSizes(pool_sizes)
-        .setMaxSets(1000)
-        .setFlags(vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet);
-    imgui_descriptor_pool = context->device.createDescriptorPoolUnique(descriptor_pool_create_info).value;
-
     ImGui_ImplVulkan_InitInfo init_info{};
     init_info.Instance = context->instance.get();
     init_info.PhysicalDevice = context->physical_device;
     init_info.Device = context->device;
     init_info.QueueFamily = context->graphics_queue_family_index;
     init_info.Queue = context->queue;
-    init_info.DescriptorPool = (VkDescriptorPool)imgui_descriptor_pool.get();
+    init_info.DescriptorPool = 1;
     init_info.PipelineInfoMain.RenderPass = (VkRenderPass)context->swapchain->get_render_pass();
     init_info.MinImageCount = context->swapchain->get_num_frames();
     init_info.ImageCount = context->swapchain->get_num_frames();
@@ -108,7 +97,6 @@ void CVulkan::DeInitialize()
         if (ImGui::GetCurrentContext())
         {
             ImGui_ImplVulkan_Shutdown();
-            imgui_descriptor_pool.reset();
             S9xImGuiDeinit();
         }
     }

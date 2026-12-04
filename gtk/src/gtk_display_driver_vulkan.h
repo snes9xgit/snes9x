@@ -39,7 +39,6 @@ class S9xVulkanDisplayDriver : public S9xDisplayDriver
 
     std::unique_ptr<Vulkan::Context> context;
     vk::Device device;
-    vk::UniqueDescriptorPool imgui_descriptor_pool;
 
     GdkDisplay *gdk_display;
     GdkWindow *gdk_window;
