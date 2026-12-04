@@ -40,8 +40,7 @@ static inline int32 memory_speed (uint32 address)
 	if (address & 0x408000)
 	{
 		if (address & 0x800000)
-			return (CPU.FastROMSpeed);
-
+			return (Memory.FillRAM[0x420d] & 1) ? ONE_CYCLE : SLOW_ONE_CYCLE;
 		return (SLOW_ONE_CYCLE);
 	}
 

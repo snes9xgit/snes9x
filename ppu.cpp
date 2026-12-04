@@ -1543,16 +1543,7 @@ void S9xSetCPU (uint8 Byte, uint16 Address)
 			case 0x420d: // MEMSEL
 				if ((Byte & 1) != (Memory.FillRAM[0x420d] & 1))
 				{
-					if (Byte & 1)
-					{
-						CPU.FastROMSpeed = ONE_CYCLE;
-					#ifdef DEBUGGER
-						missing.fast_rom = 1;
-					#endif
-					}
-					else
-						CPU.FastROMSpeed = SLOW_ONE_CYCLE;
-					// we might currently be in FastROMSpeed region, S9xSetPCBase will update CPU.MemSpeed
+					Memory.FillRAM[0x420d] = Byte;
 					S9xSetPCBase(Registers.PBPC);
 				}
 

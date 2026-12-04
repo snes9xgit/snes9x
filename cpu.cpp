@@ -46,7 +46,7 @@ static void S9xSoftResetCPU (void)
 	CPU.IRQExternal = FALSE;
 	CPU.MemSpeed = SLOW_ONE_CYCLE;
 	CPU.MemSpeedx2 = SLOW_ONE_CYCLE * 2;
-	CPU.FastROMSpeed = SLOW_ONE_CYCLE;
+	CPU.FastROMSpeed = SLOW_ONE_CYCLE; // Now unused
 	CPU.InDMA = FALSE;
 	CPU.InHDMA = FALSE;
 	CPU.InDMAorHDMA = FALSE;
