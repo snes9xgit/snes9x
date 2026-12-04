@@ -1697,6 +1697,8 @@ int S9xUnfreezeFromStream (STREAM stream)
 		CPU.Flags |= old_flags & (DEBUG_MODE_FLAG | TRACE_FLAG | SINGLE_STEP_FLAG | FRAME_ADVANCE_FLAG);
 		ICPU.ShiftedPB = Registers.PB << 16;
 		ICPU.ShiftedDB = Registers.DB << 16;
+		// TODO: Remove following line after overclock refactor.
+		CPU.FastROMSpeed = (Memory.FillRAM[0x420D] & 1) ? ONE_CYCLE : SLOW_ONE_CYCLE;
 		S9xSetPCBase(Registers.PBPC);
 		S9xUnpackStatus();
 		if(version < SNAPSHOT_VERSION_IRQ_2018)
