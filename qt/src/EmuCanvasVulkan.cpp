@@ -53,7 +53,7 @@ bool EmuCanvasVulkan::initImGui()
     init_info.QueueFamily = context->graphics_queue_family_index;
     init_info.Queue = context->queue;
     init_info.PipelineInfoMain.RenderPass = context->swapchain->get_render_pass();
-    init_info.DescriptorPoolSize = 1;
+    init_info.DescriptorPoolSize = 1000;
     init_info.MinImageCount = context->swapchain->get_num_frames();
     init_info.ImageCount = context->swapchain->get_num_frames();
     ImGui_ImplVulkan_Init(&init_info);
