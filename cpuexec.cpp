@@ -180,7 +180,7 @@ void S9xMainLoop (void)
 			(*Opcodes[Op].S9xOpcode)();
 		}
 
-		if (Settings.SA1)
+		if (Settings.SA1 && CPU.V_Counter < Timings.V_Max)
 			S9xSA1MainLoop();
 	}
 
