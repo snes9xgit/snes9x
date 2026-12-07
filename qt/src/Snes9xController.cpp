@@ -75,6 +75,8 @@ void Snes9xController::init()
     Settings.DynamicRateLimit = 5;
     Settings.SuperFXClockMultiplier = 100;
     Settings.MaxSpriteTilesPerLine = 34;
+    Settings.OverclockMode = 0;
+    Settings.OverclockExtraScanlines = 0;
     Settings.OneClockCycle = 6;
     Settings.OneSlowClockCycle = 8;
     Settings.TwoClockCycles = 12;
@@ -173,10 +175,16 @@ void Snes9xController::updateSettings(const EmuConfig * const config)
     else
         Settings.MaxSpriteTilesPerLine = 34;
 
-    const int overclock_cycles[4][2] = { { 6, 8 }, { 6, 6 }, { 3, 4 }, { 1, 1 } };
-    Settings.OneClockCycle = overclock_cycles[config->overclock][0];
-    Settings.OneSlowClockCycle = overclock_cycles[config->overclock][1];
-    Settings.TwoClockCycles = overclock_cycles[config->overclock][0] * 2;
+    if (config->overclock_scanlines > 0)
+    {
+        Settings.OverclockMode = 4;
+        Settings.OverclockExtraScanlines = config->overclock_scanlines;
+    }
+    else
+    {
+        Settings.OverclockMode = 0;
+        Settings.OverclockExtraScanlines = 0;
+    }
 
     Settings.ShowOverscan = config->show_overscan;
 

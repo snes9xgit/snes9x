@@ -311,11 +311,13 @@ struct SSettings
     bool8   SeparateEchoBuffer;
 	uint32	SuperFXClockMultiplier;
     int OverclockMode;
+	int OverclockExtraScanlines;
 	int	OneClockCycle;
 	int	OneSlowClockCycle;
 	int	TwoClockCycles;
 	int	MaxSpriteTilesPerLine;
     bool8   DisableGSUCycleMode;
+
 };
 
 struct SSNESGameFixes

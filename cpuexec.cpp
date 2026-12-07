@@ -264,31 +264,41 @@ void S9xDoHEventProcessing (void)
 			break;
 
 		case HC_HCOUNTER_MAX_EVENT:
-			if (Settings.SuperFX)
+			if (CPU.V_Counter < Timings.V_Max)
 			{
-				if (!SuperFX.oneLineDone)
-					S9xSuperFXExec();
-				SuperFX.oneLineDone = FALSE;
+				if (Settings.SuperFX)
+				{
+					if (!SuperFX.oneLineDone)
+						S9xSuperFXExec();
+					SuperFX.oneLineDone = FALSE;
+				}
+
+				S9xAPUEndScanline();
+				CPU.Cycles -= Timings.H_Max;
+				if (Timings.NMITriggerPos != 0xffff)
+					Timings.NMITriggerPos -= Timings.H_Max;
+				if (Timings.NextIRQTimer != 0x0fffffff)
+					Timings.NextIRQTimer -= Timings.H_Max;
+				S9xAPUSetReferenceTime(CPU.Cycles);
+
+				PPU.CentreXLatched = false;
+				PPU.CentreYLatched = false;
+				PPU.M7HOFSLatched = false;
+				PPU.M7VOFSLatched = false;
+
+				if (Settings.SA1)
+					SA1.Cycles -= Timings.H_Max * 3;
+			}
+			else
+			{
+				CPU.Cycles -= Timings.H_Max;
 			}
 
-			S9xAPUEndScanline();
-			CPU.Cycles -= Timings.H_Max;
-			if (Timings.NMITriggerPos != 0xffff)
-				Timings.NMITriggerPos -= Timings.H_Max;
-			if (Timings.NextIRQTimer != 0x0fffffff)
-				Timings.NextIRQTimer -= Timings.H_Max;
-			S9xAPUSetReferenceTime(CPU.Cycles);
-
-			PPU.CentreXLatched = false;
-			PPU.CentreYLatched = false;
-			PPU.M7HOFSLatched = false;
-			PPU.M7VOFSLatched = false;
-
-			if (Settings.SA1)
-				SA1.Cycles -= Timings.H_Max * 3;
-
 			CPU.V_Counter++;
-			if (CPU.V_Counter >= Timings.V_Max)	// V ranges from 0 to Timings.V_Max - 1
+
+			// V ranges from 0 to Timings.V_Max - 1. On overclock, we go past that.
+			if (CPU.V_Counter >= Timings.V_Max +
+				(Settings.OverclockMode == 4 ? Settings.OverclockExtraScanlines : 0))
 			{
 				CPU.V_Counter = 0;
 

@@ -275,7 +275,7 @@ bool EmuConfig::setDefaults(int section)
 
         allow_invalid_vram_access = false;
         allow_opposing_dpad_directions = false;
-        overclock = eNoOverclock;
+        overclock_scanlines = 0;
         remove_sprite_limit = false;
         enable_shadow_buffer = false;
         superfx_clock_multiplier = 100;
@@ -490,7 +490,7 @@ void EmuConfig::config(const std::string &filename, bool write)
     Int("RewindFrameInterval", rewind_frame_interval);
     Bool("AllowInvalidVRAMAccess", allow_invalid_vram_access);
     Bool("AllowOpposingDpadDirections", allow_opposing_dpad_directions);
-    Int("Overclock", overclock);
+    Int("OverclockScanlines", overclock_scanlines);
     Bool("RemoveSpriteLimit", remove_sprite_limit);
     Bool("EnableShadowBuffer", enable_shadow_buffer);
     Int("SuperFXClockMultiplier", superfx_clock_multiplier);
