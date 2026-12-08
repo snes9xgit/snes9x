@@ -10,10 +10,13 @@ if [ ! -f linuxdeploy-x86_64.AppImage ]; then
     chmod +x linuxdeploy-x86_64.AppImage
 fi
 
+FREETYPE_LIBRARY=$(ldd AppDir/usr/bin/snes9x-gtk | grep libfreetype.so | awk '{ print $3 }')
+FONTCONFIG_LIBRARY=$(ldd AppDir/usr/bin/snes9x-gtk | grep libfontconfig.so | awk '{ print $3 }')
+
 DESTDIR=AppDir ninja install
 ./linuxdeploy-x86_64.AppImage --appimage-extract-and-run --appdir=AppDir \
-	--library=/usr/lib/libfreetype.so.6 \
-	--library=/usr/lib/libfontconfig.so.1
+	--library=$FREETYPE_LIBRARY \
+	--library=$FONTCONFIG_LIBRARY
 
 pushd AppDir
 rm snes9x.png
