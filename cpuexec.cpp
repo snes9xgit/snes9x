@@ -68,7 +68,7 @@ void S9xMainLoop (void)
 			}
 		}
 
-		if (CPU.Cycles >= Timings.NextIRQTimer)
+		if (CPU.Cycles >= Timings.NextIRQTimer && CPU.V_Counter < Timings.V_Max)
 		{
 			#ifdef DEBUGGER
 			S9xTraceMessage ("Timer triggered\n");

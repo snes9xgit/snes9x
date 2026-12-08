@@ -394,7 +394,7 @@
         <item>
          <widget class="QSpinBox" name="spinBox_overclock_scanlines">
           <property name="maximum">
-           <number>1000</number>
+           <number>9999</number>
           </property>
          </widget>
         </item>
