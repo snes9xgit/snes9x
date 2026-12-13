@@ -3751,6 +3751,11 @@ static bool8 ReadBPSPatch (Stream *r, long, int32 &rom_size)
 		uint32 mode = length & 3;
 		length = (length >> 2) + 1;
 
+        // do not overflow patched_rom
+        if (length > target_size - outputOffset) {
+            return false;
+        }
+
 		switch((int)mode) {
 			case SourceRead:
 				while(length--) {
@@ -3759,6 +3764,10 @@ static bool8 ReadBPSPatch (Stream *r, long, int32 &rom_size)
 				}
 				break;
 			case TargetRead:
+                // do not read outside of bps data
+                if (length > size - 12 - addr) {
+                    return false;
+                }
 				while(length--) patched_rom[outputOffset++] = data[addr++];
 				break;
 			case SourceCopy:
@@ -3770,9 +3779,17 @@ static bool8 ReadBPSPatch (Stream *r, long, int32 &rom_size)
 
 				if(mode == SourceCopy) {
 					sourceRelativeOffset += offset;
+                    // do not read outside Memory.ROM
+                    if (length > (uint32)rom_size - sourceRelativeOffset) {
+                        return false;
+                    }
 					while(length--) patched_rom[outputOffset++] = Memory.ROM[sourceRelativeOffset++];
 				} else {
 					targetRelativeOffset += offset;
+                    // do not read uninitialized data or outside of patched_rom
+                    if (targetRelativeOffset >= outputOffset) {
+                        return false;
+                    }
 					while(length--) patched_rom[outputOffset++] = patched_rom[targetRelativeOffset++];
 				}
 				break;
