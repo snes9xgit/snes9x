@@ -1285,7 +1285,24 @@ void S9xInitBSX (void)
 		r2 = (is_bsx(Memory.ROM + 0xFFC0) == 1);
 		Settings.BS = (r1 | r2) ? TRUE : FALSE;
 
-		if (Settings.BS)
+		if (!Settings.BS && is_BSX_BIOS(SuppliedBIOS, SuppliedBIOSSize))
+		{
+			// Memory pack without a valid header: erased, or its program was deleted.
+			// The BIOS doesn't need one, so set up as for BS-X itself.
+
+			Settings.BS = TRUE;
+
+			Memory.LoROM = TRUE;
+			Memory.HiROM = FALSE;
+
+			memcpy(BIOSROM, SuppliedBIOS, BIOS_SIZE);
+
+			FlashMode = FALSE;
+			FlashSize = FLASH_SIZE;
+
+			BSX.bootup = TRUE;
+		}
+		else if (Settings.BS)
 		{
 			// BS games
 
