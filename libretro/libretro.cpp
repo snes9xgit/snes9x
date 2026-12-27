@@ -14,6 +14,7 @@
 #include "display.h"
 #include "conffile.h"
 #include "crosshairs.h"
+#include "bsx.h"
 #include <stdio.h>
 #include <vector>
 #include <string>
@@ -43,6 +44,8 @@ static int g_screen_gun_height = SNES_HEIGHT;
 #define RETRO_MEMORY_SNES_SUFAMI_TURBO_B_RAM ((4 << 8) | RETRO_MEMORY_SAVE_RAM)
 #define RETRO_MEMORY_SNES_GAME_BOY_RAM ((5 << 8) | RETRO_MEMORY_SAVE_RAM)
 #define RETRO_MEMORY_SNES_GAME_BOY_RTC ((6 << 8) | RETRO_MEMORY_RTC)
+/* 8M Memory Pack flash. Not BSX_PRAM, which is the BS-X cartridge's own PSRAM. */
+#define RETRO_MEMORY_SNES_BSX_PACK ((7 << 8) | RETRO_MEMORY_SAVE_RAM)
 
 #define RETRO_GAME_TYPE_BSX             0x101 | 0x1000
 #define RETRO_GAME_TYPE_BSX_SLOTTED     0x102 | 0x1000
@@ -192,8 +195,22 @@ void retro_set_environment(retro_environment_t cb)
         { "Cart B", "smc|sfc|swc|fig|bs", false, false, false, multi_b_memory, 1 },
     };
 
+    static const struct retro_subsystem_memory_info bsx_bios_memory[] = {
+        { "srm", RETRO_MEMORY_SAVE_RAM },
+    };
+
+    static const struct retro_subsystem_memory_info bsx_pack_memory[] = {
+        { "srm", RETRO_MEMORY_SNES_BSX_PACK },
+    };
+
+    static const struct retro_subsystem_rom_info bsx_roms[] = {
+        { "BS-X BIOS", "smc|sfc|swc|fig|bs", false, false, true, bsx_bios_memory, 1 },
+        { "Memory Pack", "bs|smc|sfc", false, false, true, bsx_pack_memory, 1 },
+    };
+
     static const struct retro_subsystem_info subsystems[] = {
         { "Multi-Cart Link", "multicart_addon", multicart_roms, 2, RETRO_GAME_TYPE_MULTI_CART },
+        { "BS-X", "bsx", bsx_roms, 2, RETRO_GAME_TYPE_BSX },
         {}
     };
 
@@ -1199,6 +1216,10 @@ bool retro_load_game_special(unsigned game_type, const struct retro_game_info *i
         remove_header(romptr[i], romsize[i], true);
     }
 
+    /* Files looked up beside the content use the first ROM's directory. */
+    if (num_info > 0 && info[0].path)
+        extract_directory(g_rom_dir, info[0].path, sizeof(g_rom_dir));
+
     init_descriptors();
     rom_loaded = false;
 
@@ -1212,8 +1233,11 @@ bool retro_load_game_special(unsigned game_type, const struct retro_game_info *i
             }
             else if(num_info == 2)
             {
-                memcpy(Memory.BIOSROM,(const uint8_t*)romptr[0],info[0].size);
-                rom_loaded = Memory.LoadROMMem((const uint8_t*)romptr[1],info[1].size);
+                /* LoadROMMem clears BIOSROM, then runs S9xInitBSX, so the BIOS
+                 * has to be picked up from there rather than copied here. */
+                S9xSetBSXSuppliedBIOS((const uint8_t*)romptr[0], romsize[0]);
+                rom_loaded = Memory.LoadROMMem((const uint8_t*)romptr[1],romsize[1]);
+                S9xSetBSXSuppliedBIOS(NULL, 0);
             }
 
             if (!rom_loaded && log_cb)
@@ -1877,6 +1901,9 @@ void* retro_get_memory_data(unsigned type)
         case RETRO_MEMORY_SAVE_RAM:
             data = Memory.SRAM;
             break;
+        case RETRO_MEMORY_SNES_BSX_PACK:
+            data = Settings.BS ? Memory.ROM : NULL;
+            break;
         case RETRO_MEMORY_SNES_SUFAMI_TURBO_B_RAM:
             data = Multi.sramB;
             break;
@@ -1910,6 +1937,9 @@ size_t retro_get_memory_size(unsigned type)
             size = (unsigned) (Memory.SRAMSize ? (1 << (Memory.SRAMSize + 3)) * 128 : 0);
             if (size > 0x20000)
             size = 0x20000;
+            break;
+        case RETRO_MEMORY_SNES_BSX_PACK:
+            size = Settings.BS ? 0x100000 : 0;
             break;
         case RETRO_MEMORY_SNES_SUFAMI_TURBO_B_RAM:
             size = (unsigned) (Multi.cartType==4 && Multi.sramSizeB ? (1 << (Multi.sramSizeB + 3)) * 128 : 0);

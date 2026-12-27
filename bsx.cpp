@@ -1201,6 +1201,17 @@ uint8 * S9xGetBasePointerBSX (uint32 address)
 	return (MapROM);
 }
 
+// BS-X BIOS provided by the port for the next load, used instead of BS-X.bin.
+// Owned by the caller, and must stay valid until the load has finished.
+static const uint8	*SuppliedBIOS = NULL;
+static size_t		SuppliedBIOSSize = 0;
+
+void S9xSetBSXSuppliedBIOS (const uint8 *data, size_t size)
+{
+	SuppliedBIOS = data;
+	SuppliedBIOSSize = size;
+}
+
 static bool8 BSX_LoadBIOS (void)
 {
 	FILE	*fp;
@@ -1274,7 +1285,24 @@ void S9xInitBSX (void)
 		r2 = (is_bsx(Memory.ROM + 0xFFC0) == 1);
 		Settings.BS = (r1 | r2) ? TRUE : FALSE;
 
-		if (Settings.BS)
+		if (!Settings.BS && is_BSX_BIOS(SuppliedBIOS, SuppliedBIOSSize))
+		{
+			// Memory pack without a valid header: erased, or its program was deleted.
+			// The BIOS doesn't need one, so set up as for BS-X itself.
+
+			Settings.BS = TRUE;
+
+			Memory.LoROM = TRUE;
+			Memory.HiROM = FALSE;
+
+			memcpy(BIOSROM, SuppliedBIOS, BIOS_SIZE);
+
+			FlashMode = FALSE;
+			FlashSize = FLASH_SIZE;
+
+			BSX.bootup = TRUE;
+		}
+		else if (Settings.BS)
 		{
 			// BS games
 
@@ -1300,7 +1328,13 @@ void S9xInitBSX (void)
 
 			BSX.bootup = Settings.BSXBootup;
 
-			if (!BSX_LoadBIOS() && !is_BSX_BIOS(BIOSROM,BIOS_SIZE))
+			if (SuppliedBIOS && SuppliedBIOSSize >= BIOS_SIZE)
+			{
+				// Boot the BIOS that was paired with this memory pack
+				memcpy(BIOSROM, SuppliedBIOS, BIOS_SIZE);
+				BSX.bootup = TRUE;
+			}
+			else if (!BSX_LoadBIOS() && !is_BSX_BIOS(BIOSROM,BIOS_SIZE))
 			{
 				BSX.bootup = FALSE;
 				memset(BIOSROM, 0, BIOS_SIZE);
