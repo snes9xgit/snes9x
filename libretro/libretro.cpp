@@ -14,6 +14,7 @@
 #include "display.h"
 #include "conffile.h"
 #include "crosshairs.h"
+#include "bsx.h"
 #include <stdio.h>
 #include <vector>
 #include <string>
@@ -1216,8 +1217,11 @@ bool retro_load_game_special(unsigned game_type, const struct retro_game_info *i
             }
             else if(num_info == 2)
             {
-                memcpy(Memory.BIOSROM,(const uint8_t*)romptr[0],info[0].size);
-                rom_loaded = Memory.LoadROMMem((const uint8_t*)romptr[1],info[1].size);
+                /* LoadROMMem clears BIOSROM, then runs S9xInitBSX, so the BIOS
+                 * has to be picked up from there rather than copied here. */
+                S9xSetBSXSuppliedBIOS((const uint8_t*)romptr[0], romsize[0]);
+                rom_loaded = Memory.LoadROMMem((const uint8_t*)romptr[1],romsize[1]);
+                S9xSetBSXSuppliedBIOS(NULL, 0);
             }
 
             if (!rom_loaded && log_cb)
