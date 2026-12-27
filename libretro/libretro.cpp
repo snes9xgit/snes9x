@@ -1199,6 +1199,10 @@ bool retro_load_game_special(unsigned game_type, const struct retro_game_info *i
         remove_header(romptr[i], romsize[i], true);
     }
 
+    /* Files looked up beside the content use the first ROM's directory. */
+    if (num_info > 0 && info[0].path)
+        extract_directory(g_rom_dir, info[0].path, sizeof(g_rom_dir));
+
     init_descriptors();
     rom_loaded = false;
 
